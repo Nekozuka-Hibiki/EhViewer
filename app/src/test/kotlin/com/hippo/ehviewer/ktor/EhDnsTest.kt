@@ -4,6 +4,7 @@ import java.net.InetAddress
 import okhttp3.Dns
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EhDnsTest {
@@ -21,6 +22,16 @@ class EhDnsTest {
 
         assertEquals(listOf(address), dns.lookup("github.com"))
         assertFalse(fallbackCalled)
+    }
+
+    @Test
+    fun includesCurrentGalleryAndImageHostMappings() {
+        val galleryHosts = builtInHosts.getValue("e-hentai.org")
+        val imageHosts = builtInHosts.getValue("ehgt.org")
+
+        assertTrue(galleryHosts.any { it.hostAddress == "104.20.18.168" })
+        assertTrue(imageHosts.any { it.hostAddress == "185.132.132.79" })
+        assertTrue(imageHosts.any { it.hostAddress.contains(':') })
     }
 
     @Test

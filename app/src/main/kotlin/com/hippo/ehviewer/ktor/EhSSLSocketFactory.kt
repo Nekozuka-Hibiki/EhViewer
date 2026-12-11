@@ -22,23 +22,19 @@ internal object EhSSLSocketFactory : SSLSocketFactory() {
 
     override fun getSupportedCipherSuites(): Array<String> = defaultSSLSocketFactory.supportedCipherSuites
 
-    override fun createSocket(socket: Socket, host: String, port: Int, autoClose: Boolean): Socket =
-        defaultSSLSocketFactory.createSocket(socket, resolveHost(socket, host), port, autoClose) as SSLSocket
+    override fun createSocket(socket: Socket, host: String, port: Int, autoClose: Boolean): Socket = defaultSSLSocketFactory.createSocket(socket, resolveHost(socket, host), port, autoClose) as SSLSocket
 
     override fun createSocket(host: String, port: Int): Socket = defaultSSLSocketFactory.createSocket(host, port)
 
-    override fun createSocket(host: String, port: Int, localHost: InetAddress, localPort: Int): Socket =
-        defaultSSLSocketFactory.createSocket(host, port, localHost, localPort)
+    override fun createSocket(host: String, port: Int, localHost: InetAddress, localPort: Int): Socket = defaultSSLSocketFactory.createSocket(host, port, localHost, localPort)
 
     override fun createSocket(host: InetAddress, port: Int): Socket = defaultSSLSocketFactory.createSocket(host, port)
 
-    override fun createSocket(address: InetAddress, port: Int, localAddress: InetAddress, localPort: Int): Socket =
-        defaultSSLSocketFactory.createSocket(address, port, localAddress, localPort)
+    override fun createSocket(address: InetAddress, port: Int, localAddress: InetAddress, localPort: Int): Socket = defaultSSLSocketFactory.createSocket(address, port, localAddress, localPort)
 
-    private fun resolveHost(socket: Socket, host: String): String =
-        socket.inetAddress.hostAddress.takeIf {
-            host in domainFrontingDomains || EXCEPTIONAL_DOMAIN in host
-        } ?: host
+    private fun resolveHost(socket: Socket, host: String): String = socket.inetAddress.hostAddress.takeIf {
+        host in domainFrontingDomains || EXCEPTIONAL_DOMAIN in host
+    } ?: host
 }
 
 internal fun OkHttpClient.Builder.installDirectConnectionTls() {

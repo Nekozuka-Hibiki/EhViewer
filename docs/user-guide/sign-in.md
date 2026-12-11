@@ -12,7 +12,7 @@ To switch accounts, open **Settings → EH**, select the account name, and confi
 
 ## Direct connection
 
-**Settings → Advanced → Enable direct connection** uses built-in host mappings and domain fronting with OkHttp, bypassing the system proxy. Restart the app after changing this setting. The mapped addresses can become outdated, and direct access depends on the current network; turn the option off if requests stop working.
+**Settings → Advanced → Enable direct connection** uses built-in host mappings and domain fronting with OkHttp, bypassing the system proxy. Its host mappings follow the current [Ehviewer_CN_SXJ host table](https://github.com/xiaojieonly/Ehviewer_CN_SXJ/blob/BiLi_PC_Gamer/app/src/main/java/com/hippo/ehviewer/client/EhHosts.java). Restart the app after changing this setting. The mapped addresses can become outdated, and direct access depends on the current network; turn the option off if requests stop working.
 
 ## Common problems
 
