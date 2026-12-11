@@ -1,19 +1,3 @@
-<p align="right">
-  <strong>English</strong>
-  <span> | </span>
-  <a href="/docs/README/zh-cn.md">
-  简体中文
-  </a>
-  <span> | </span>
-  <a href="/docs/README/zh-tw.md">
-  正體中文
-  </a>
-  <span> | </span>
-  <a href="/docs/README/ja.md">
-  日本語
-  </a>
-</p>
-
 <h1 align="center">
   <img src="https://github.com/FooIbar/EhViewer-art/blob/master/launcher_icon-web.svg" width="200" alt="EhViewer">
   <br>EhViewer<br>
@@ -39,59 +23,58 @@
 
 <div align="center">
   <h3>
-    <a href="#description">
-    Description
+    <a href="#描述">
+    描述
     </a>
     <span> | </span>
-    <a href="#download">
-    Download
+    <a href="#下载">
+    下载
     </a>
     <span> | </span>
-    <a href="#documentation">
-    Documentation
+    <a href="#文档">
+    文档
     </a>
     <span> | </span>
-    <a href="#screenshot">
-    Screenshot
+    <a href="#截图">
+    截图
     </a>
     <span> | </span>
-    <a href="#thanks">
-    Thanks
+    <a href="#感谢">
+    感谢
     </a>
     <span> | </span>
-    <a href="#license">
-    License
+    <a href="#许可证">
+    许可证
     </a>
   </h3>
 </div>
 
-# Description
+# 描述
 
-A modern EhViewer fork dedicated to high-performance
+致力于高性能的现代 EhViewer 分支
 
-with [Material Design 3](https://m3.material.io/)
-and [Dynamic Color](https://m3.material.io/styles/color/dynamic-color/overview) Support
+已针对性适配 Material Design 3 及其动态取色系统
 
-# Download
+# 下载
 
 
 <a href="https://github.com/ZhanZiyuan/EhViewer/releases">
 <img alt="Get it on GitHub" src="https://github.com/FooIbar/EhViewer-art/blob/master/get-it-on-github.svg" width="200px"/>
 </a>
 
-# Documentation
+# 文档
 
-- [User guide and developer documentation](docs/README.md)
-- [Changelog in Simplified Chinese](docs/CHANGELOG_zh-CN.md)
+- [使用手册和技术文档（英语）](../README.md)
+- [变更日志（简体中文）](../CHANGELOG_zh-CN.md)
 
-# Screenshot
+# 截图
 
 ![screenshots-01](https://github.com/FooIbar/EhViewer-art/blob/master/screenshots-01.webp)
 ![screenshots-02](https://github.com/FooIbar/EhViewer-art/blob/master/screenshots-02.webp)
 
-# Thanks
+# 感谢
 
-Here is the libraries
+本项目受到了诸多开源项目的帮助
 
 - [Arrow](https://arrow-kt.io/)
 - [AOSP & AndroidX](https://source.android.com/)
@@ -102,7 +85,7 @@ Here is the libraries
 - [Compose Destinations](https://composedestinations.rafaelcosta.xyz/)
 - [libarchive](https://www.libarchive.org/)
 
-# License
+# 许可证
 
 ```text
 Copyright 2014-2019 Hippo Seven
