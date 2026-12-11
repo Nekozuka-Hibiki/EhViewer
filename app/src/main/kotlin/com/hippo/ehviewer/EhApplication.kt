@@ -235,20 +235,20 @@ class EhApplication : Application(), SingletonImageLoader.Factory {
             private set
 
         val ktorClient by lazy {
-                val directConnection = Settings.enableDirectConnection.value
-                val cronet = if (!directConnection && isCronetAvailable && Settings.enableCronet.value) {
-                    try {
-                        HttpClient(Cronet) {
-                            engine { configureClient(Settings.enableQuic.value) }
-                            configureCommon()
-                        }
-                    } catch (error: Exception) {
-                        logcat(error)
-                        null
-                }
-                } else {
+            val directConnection = Settings.enableDirectConnection.value
+            val cronet = if (!directConnection && isCronetAvailable && Settings.enableCronet.value) {
+                try {
+                    HttpClient(Cronet) {
+                        engine { configureClient(Settings.enableQuic.value) }
+                        configureCommon()
+                    }
+                } catch (error: Exception) {
+                    logcat(error)
                     null
                 }
+            } else {
+                null
+            }
             cronet ?: HttpClient(OkHttp) {
                 engine { configureClient(directConnection) }
                 configureCommon()
