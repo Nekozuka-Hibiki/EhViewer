@@ -3,69 +3,11 @@
   <br>EhViewer<br>
 </h1>
 
-<p align="center">
-  <a href="https://github.com/ZhanZiyuan/EhViewer/actions/workflows/ci.yml">
-    <img src="https://github.com/ZhanZiyuan/EhViewer/actions/workflows/ci.yml/badge.svg" alt="Github Actions">
-  </a>
-  <a href="https://github.com/ZhanZiyuan/EhViewer/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/ZhanZiyuan/EhViewer" alt="LICENSE">
-  </a>
-  <a href="https://www.codefactor.io/repository/github/FooIbar/EhViewer">
-    <img src="https://www.codefactor.io/repository/github/FooIbar/EhViewer/badge" alt="CodeFactor">
-  </a>
-  <a href="https://github.com/ZhanZiyuan/EhViewer/releases">
-    <img src="https://img.shields.io/github/v/release/ZhanZiyuan/EhViewer" alt="Release">
-  </a>
-  <a href="https://github.com/ZhanZiyuan/EhViewer/issues">
-    <img src="https://img.shields.io/github/issues/ZhanZiyuan/EhViewer" alt="Issues">
-  </a>
-</p>
-
-<div align="center">
-  <h3>
-    <a href="#描述">
-    描述
-    </a>
-    <span> | </span>
-    <a href="#下载">
-    下载
-    </a>
-    <span> | </span>
-    <a href="#文档">
-    文档
-    </a>
-    <span> | </span>
-    <a href="#截图">
-    截图
-    </a>
-    <span> | </span>
-    <a href="#感谢">
-    感谢
-    </a>
-    <span> | </span>
-    <a href="#许可证">
-    许可证
-    </a>
-  </h3>
-</div>
-
 # 描述
 
 致力于高性能的现代 EhViewer 分支
 
 已针对性适配 Material Design 3 及其动态取色系统
-
-# 下载
-
-
-<a href="https://github.com/ZhanZiyuan/EhViewer/releases">
-<img alt="Get it on GitHub" src="https://github.com/FooIbar/EhViewer-art/blob/master/get-it-on-github.svg" width="200px"/>
-</a>
-
-# 文档
-
-- [使用手册和技术文档（英语）](../README.md)
-- [变更日志（简体中文）](../CHANGELOG_zh-CN.md)
 
 # 截图
 
@@ -84,19 +26,3 @@
 - [Coil](https://coil-kt.github.io/coil/)
 - [Compose Destinations](https://composedestinations.rafaelcosta.xyz/)
 - [libarchive](https://www.libarchive.org/)
-
-# 许可证
-
-```text
-Copyright 2014-2019 Hippo Seven
-Copyright 2020-2022 NekoInverter
-Copyright 2022-2023 Tarsin Norbin
-Copyright 2023-2026 Foolbar
-Copyright 2026-2027 ZhanZiyuan
-
-EhViewer is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
-
-EhViewer is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License along with EhViewer. If not, see <https://www.gnu.org/licenses/>.
-```
