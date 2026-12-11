@@ -34,15 +34,12 @@ jobs:
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ && "$GITHUB_RUN_ID" =~ ^[1-9][0-9]*$ && "$GITHUB_RUN_ATTEMPT" =~ ^[1-9][0-9]*$ ]] || exit 1
           [[ $(git rev-parse HEAD) == "$SOURCE_SHA" ]] || exit 1
           build=true
-          required=$(jq -n --arg sha "$SOURCE_SHA" '["snapshot-diagnostics-" + $sha] + (["arm64-v8a","armeabi-v7a","universal","x86_64"] | map("snapshot-" + $sha + "-" + .))')
+          required=$(jq -n '["EhViewer-arm64-v8a"]')
           has_snapshot() {
             gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$1/artifacts?per_page=100" > "$RUNNER_TEMP/snapshot-artifacts.json" || exit 1
-            jq -e --arg sha "$SOURCE_SHA" --argjson required "$required" '
+            jq -e --argjson required "$required" '
               [.[] | .artifacts[] | select(.expired == false and .size_in_bytes > 0 and .id > 0)] as $available |
-              if all($required[]; . as $name | ($available | map(select(.name == $name)) | length) == 1) then
-                [$required[] | . as $name | $available[] | select(.name == $name) | .id | tostring] | join("-") as $ids |
-                ($available | map(select(.name == ("snapshot-" + $sha + "-" + $ids))) | length) == 1
-              else false end
+              all($required[]; . as $name | ($available | map(select(.name == $name)) | length) == 1)
             ' "$RUNNER_TEMP/snapshot-artifacts.json" > /dev/null
           }
           # jq variables are deliberately expanded by jq, not by the shell.
@@ -202,47 +199,8 @@ jobs:
         if: steps.snapshot.outputs.build == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: snapshot-${{ github.sha }}-arm64-v8a
+          name: EhViewer-arm64-v8a
           path: release-output/snapshot/arm64-v8a/*.apk
-          if-no-files-found: error
-          retention-days: 90
-          overwrite: true
-      - name: Upload snapshot armeabi-v7a
-        id: snapshot_arm32
-        if: steps.snapshot.outputs.build == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: snapshot-${{ github.sha }}-armeabi-v7a
-          path: release-output/snapshot/armeabi-v7a/*.apk
-          if-no-files-found: error
-          retention-days: 90
-          overwrite: true
-      - name: Upload snapshot universal
-        id: snapshot_universal
-        if: steps.snapshot.outputs.build == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: snapshot-${{ github.sha }}-universal
-          path: release-output/snapshot/universal/*.apk
-          if-no-files-found: error
-          retention-days: 90
-          overwrite: true
-      - name: Upload snapshot x86_64
-        id: snapshot_x86
-        if: steps.snapshot.outputs.build == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: snapshot-${{ github.sha }}-x86_64
-          path: release-output/snapshot/x86_64/*.apk
-          if-no-files-found: error
-          retention-days: 90
-          overwrite: true
-      - name: Mark complete snapshot
-        if: steps.snapshot.outputs.build == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: snapshot-${{ github.sha }}-${{ steps.snapshot_diagnostics.outputs.artifact-id || '0' }}-${{ steps.snapshot_arm64.outputs.artifact-id }}-${{ steps.snapshot_arm32.outputs.artifact-id }}-${{ steps.snapshot_universal.outputs.artifact-id }}-${{ steps.snapshot_x86.outputs.artifact-id }}
-          path: release-output/snapshot/snapshot-manifest.json
           if-no-files-found: error
           retention-days: 90
           overwrite: true
