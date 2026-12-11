@@ -84,6 +84,8 @@
     <string name="settings_eh_tag_translations_source">Plassholder</string>
     <string name="settings_eh_show_gallery_pages">Vis gallerisider</string>
     <string name="settings_advanced_enable_cronet">Aktiver Cronet</string>
+    <string name="settings_advanced_direct_connection">Aktiver direkte tilkobling</string>
+    <string name="settings_advanced_direct_connection_summary">Bruker innebygde Hosts og domain fronting uten proxy. Start appen på nytt for å ta i bruk endringen.</string>
     <string name="settings_advanced">Avansert</string>
     <string name="settings_about">Om</string>
     <string name="settings_advanced_export_data">Eksporter data</string>

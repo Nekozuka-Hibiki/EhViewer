@@ -10,6 +10,10 @@ EhViewer uses your forum account to authenticate supported gallery-site features
 
 To switch accounts, open **Settings → EH**, select the account name, and confirm **Sign out**. If the initial sign-in screen shows **Sign out**, there is a saved or partial session that you can explicitly clear from that screen.
 
+## Direct connection
+
+**Settings → Advanced → Enable direct connection** uses built-in host mappings and domain fronting with OkHttp, bypassing the system proxy. Restart the app after changing this setting. The mapped addresses can become outdated, and direct access depends on the current network; turn the option off if requests stop working.
+
 ## Common problems
 
 | Problem | What to check |
