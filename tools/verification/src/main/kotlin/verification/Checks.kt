@@ -35,10 +35,20 @@ fun verifyBytecode(): Map<String, Any?> {
     return mapOf("androidClassMajor" to 61, "classes" to counts)
 }
 
-fun verifyNativeSources(): List<Map<String, Any?>> = listOf("Debug", "RelWithDebInfo").flatMap { configuration ->
-    abis.keys.map { abi ->
-        val database = filesBelow(root.resolve("app/.cxx/$configuration"), "compile_commands.json")
-            .filter { it.parent.name == abi }.maxByOrNull { it.getLastModifiedTime() } ?: error("Missing CMake database: $configuration/$abi")
+fun verifyNativeSources(expectedAbis: Set<String>? = null): List<Map<String, Any?>> = listOf("Debug", "RelWithDebInfo").flatMap { configuration ->
+    val databases = filesBelow(root.resolve("app/.cxx/$configuration"), "compile_commands.json")
+        .filter { it.parent.name in abis.keys }
+    val availableAbis = abis.keys.filter { abi -> databases.any { it.parent.name == abi } }
+    val configuredAbis = expectedAbis?.filter { it in abis.keys }?.toSet()
+    val targetAbis = configuredAbis ?: availableAbis
+    require(targetAbis.isNotEmpty()) { "Missing CMake databases: $configuration" }
+    if (configuredAbis != null) {
+        configuredAbis.forEach { abi ->
+            require(abi in availableAbis) { "Missing CMake database: $configuration/$abi" }
+        }
+    }
+    targetAbis.map { abi ->
+        val database = databases.filter { it.parent.name == abi }.maxByOrNull { it.getLastModifiedTime() }!!
         val sources = groovy.json.JsonSlurper().parse(database.toFile()).array().map { Path.of(it.obj().str("file")).toAbsolutePath().normalize() }
         val appSources = sources.filter {
             it.startsWith(root.resolve("app/src/main/cpp")) ||

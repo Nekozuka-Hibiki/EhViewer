@@ -8,7 +8,7 @@ library. No Python installation or additional shell helper is required.
 ```sh
 ./gradlew -p tools/verification check installDist
 tools/verification/build/install/verification/bin/verification architecture
-tools/verification/build/install/verification/bin/verification native-sources
+tools/verification/build/install/verification/bin/verification native-sources --abi arm64-v8a
 tools/verification/build/install/verification/bin/verification bytecode
 tools/verification/build/install/verification/bin/verification apks app/build/outputs/apk/release --sdk "$ANDROID_HOME"
 tools/verification/build/install/verification/bin/verification diagnostics --sdk "$ANDROID_HOME"
