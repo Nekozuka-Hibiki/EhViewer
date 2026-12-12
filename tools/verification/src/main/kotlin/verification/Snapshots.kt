@@ -26,7 +26,7 @@ fun prepareSnapshot(
     expectedAbis: Set<String> = abis.keys + "universal",
 ): Map<String, Any?> {
     val plan = snapshotPlan(readJson(apks.resolve("output-metadata.json")), expectedAbis)
-    verifyApks(apks, tools, release = !testSigning, expectedAbis = expectedAbis)
+    verifyApks(apks, tools, expectedAbis = expectedAbis)
     require(!testSigning || privateRoot == null) { "Test-signed outputs cannot be retained as production snapshots" }
     val source = command("git", "rev-parse", "HEAD").trim()
     val dirty = command("git", "status", "--porcelain", "--untracked-files=all", mergeError = false).isNotBlank()
