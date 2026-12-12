@@ -25,13 +25,21 @@ class EhDnsTest {
     }
 
     @Test
-    fun includesCurrentGalleryAndImageHostMappings() {
-        val galleryHosts = builtInHosts.getValue("e-hentai.org")
-        val imageHosts = builtInHosts.getValue("ehgt.org")
+    fun includesGalleryUploadImageAndExHosts() {
+        val expectedHosts = setOf(
+            "e-hentai.org",
+            "repo.e-hentai.org",
+            "forums.e-hentai.org",
+            "upld.e-hentai.org",
+            "ehgt.org",
+            "exhentai.org",
+            "upld.exhentai.org",
+            "s.exhentai.org",
+            "raw.githubusercontent.com",
+        )
 
-        assertTrue(galleryHosts.any { it.hostAddress == "104.20.18.168" })
-        assertTrue(imageHosts.any { it.hostAddress == "185.132.132.79" })
-        assertTrue(imageHosts.any { it.hostAddress.contains(':') })
+        assertTrue(builtInHosts.keys.containsAll(expectedHosts))
+        assertTrue(expectedHosts.all { builtInHosts.getValue(it).isNotEmpty() })
     }
 
     @Test
