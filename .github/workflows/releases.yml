@@ -1,10 +1,6 @@
 name: Release
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
     inputs:
       release_tag:
@@ -19,19 +15,13 @@ on:
 permissions:
   contents: read
 
-# Serialize automatic runs and manual retries; publication never cancels midway.
+# Serialize manual runs; publication never cancels midway.
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
   prepare:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.head_branch == 'main' &&
-      github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -44,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Validate source, CI and version
@@ -52,7 +42,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REQUESTED_TAG: ${{ inputs.release_tag }}
-          PUBLISH: ${{ github.event_name == 'workflow_run' || inputs.publish == true }}
+          PUBLISH: ${{ inputs.publish == true }}
         shell: bash
         run: |
           set -euo pipefail
@@ -66,7 +56,7 @@ jobs:
             echo "::error::Requested version differs from the checked-out project version ($version)."; exit 1;
           }
           if [[ "$PUBLISH" == true ]]; then
-            [[ "$GITHUB_EVENT_NAME" == workflow_run || "$GITHUB_REF" == refs/heads/main ]] || {
+            [[ "$GITHUB_REF" == refs/heads/main ]] || {
               echo "::error::Manual publication must run from main."; exit 1;
             }
             git merge-base --is-ancestor "$source_sha" refs/remotes/origin/main || { echo "::error::Source is not merged into main."; exit 1; }
