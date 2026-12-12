@@ -235,7 +235,8 @@ class EhApplication : Application(), SingletonImageLoader.Factory {
             private set
 
         val ktorClient by lazy {
-            val cronet = if (isCronetAvailable && Settings.enableCronet.value) {
+            val directConnection = Settings.enableDirectConnection.value
+            val cronet = if (!directConnection && isCronetAvailable && Settings.enableCronet.value) {
                 try {
                     HttpClient(Cronet) {
                         engine { configureClient(Settings.enableQuic.value) }
@@ -249,7 +250,7 @@ class EhApplication : Application(), SingletonImageLoader.Factory {
                 null
             }
             cronet ?: HttpClient(OkHttp) {
-                engine { configureClient() }
+                engine { configureClient(directConnection) }
                 configureCommon()
             }
         }

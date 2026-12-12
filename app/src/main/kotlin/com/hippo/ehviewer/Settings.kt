@@ -111,6 +111,7 @@ object Settings : DataStorePreferences(null) {
     val saveParseErrorBody = boolPref("save_parse_error_body", true)
     val saveCrashLog = boolPref("save_crash_log", true)
     val readCacheSize = intPref("read_cache_size_2", 640)
+    val enableDirectConnection = boolPref("enable_direct_connection", false)
     val enableCronet = boolPref("enable_cronet", true)
     val enableQuic = boolPref("enable_quic", true)
     val hardwareBitmapThreshold = intPref("hardware_bitmap_threshold", 16384)

@@ -31,7 +31,8 @@ jobs:
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_branch == 'main' &&
-       github.event.workflow_run.head_repository.full_name == github.repository)
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.repository == 'ZhanZiyuan/EhViewer')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -98,7 +99,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        abi: [arm64-v8a, armeabi-v7a, x86_64, universal]
+        abi: [arm64-v8a]
     env:
       RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
       RELEASE_ABI: ${{ matrix.abi }}
@@ -205,11 +206,11 @@ jobs:
         run: |
           test -x "$ANDROID_HOME/build-tools/37.0.0/aapt2"
           test -x "$ANDROID_HOME/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
-      - name: Verify and combine exactly four APKs
+      - name: Verify and combine the arm64-v8a APK
         run: |
           ./gradlew -p tools/verification check installDist --console=plain --no-daemon
           tools/verification/build/install/verification/bin/verification combine-release \
-            --parts release-output/parts --sdk "$ANDROID_HOME" --tag "$RELEASE_TAG" --output release-output/apks
+            --parts release-output/parts --sdk "$ANDROID_HOME" --tag "$RELEASE_TAG" --output release-output/apks --abi arm64-v8a
       - name: Retain encrypted diagnostics before publication
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -255,17 +256,17 @@ jobs:
         with:
           name: release-manifest
           path: manifest
-      - name: Verify payload and publish exactly four APK attachments
+      - name: Verify payload and publish the arm64-v8a APK
         shell: bash
         run: |
           set -euo pipefail
           version=${RELEASE_TAG#v}
-          expected=$(printf 'EhViewer-%s-%s.apk\n' "$version" arm64-v8a "$version" armeabi-v7a "$version" universal "$version" x86_64 | sort)
+          expected=$(printf 'EhViewer-%s-arm64-v8a.apk\n' "$version")
           actual=$(find apks -type f | sed 's,^.*/,,' | sort)
-          [[ "$actual" == "$expected" ]] || { echo "::error::Expected exactly four APKs."; exit 1; }
+          [[ "$actual" == "$expected" ]] || { echo "::error::Expected exactly one arm64-v8a APK."; exit 1; }
           [[ $(jq -r .source_commit manifest/release-manifest.json) == "$SOURCE_SHA" ]] || { echo "::error::Manifest source commit differs."; exit 1; }
           [[ $(jq -r .tag manifest/release-manifest.json) == "$RELEASE_TAG" ]] || { echo "::error::Manifest version differs."; exit 1; }
-          [[ $(jq '.attachments | length' manifest/release-manifest.json) == 4 ]] || { echo "::error::Manifest must contain four attachments."; exit 1; }
+          [[ $(jq '.attachments | length' manifest/release-manifest.json) == 1 ]] || { echo "::error::Manifest must contain one attachment."; exit 1; }
           [[ $(jq -r .source_dirty manifest/release-manifest.json) == false ]] || { echo "::error::Refusing to publish a dirty source tree."; exit 1; }
           printf '%s\n' "$expected" | diff -u - <(jq -r '.attachments[].name' manifest/release-manifest.json | sort) || exit 1
           while IFS=$'\t' read -r name digest; do

@@ -9,17 +9,24 @@ import kotlin.io.path.exists
 import kotlin.io.path.fileSize
 import kotlin.io.path.writeText
 
-fun snapshotPlan(metadata: Map<String, Any?>): List<Pair<ApkInput, String>> {
-    val inputs = apkInputs(metadata, "moe.tarsin.ehviewer")
+fun snapshotPlan(metadata: Map<String, Any?>, expectedAbis: Set<String> = abis.keys + "universal"): List<Pair<ApkInput, String>> {
+    val inputs = apkInputs(metadata, "moe.tarsin.ehviewer", expectedAbis)
     val version = inputs.first().version
     require(Regex("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)-SNAPSHOT").matches(version)) { "Expected a CI SNAPSHOT version" }
     val base = version.removeSuffix("-SNAPSHOT")
     return inputs.map { it to "EhViewer-$base-${it.abi}.apk" }
 }
 
-fun prepareSnapshot(apks: Path, tools: AndroidTools, output: Path, testSigning: Boolean, privateRoot: Path?): Map<String, Any?> {
-    val plan = snapshotPlan(readJson(apks.resolve("output-metadata.json")))
-    verifyApks(apks, tools, release = !testSigning)
+fun prepareSnapshot(
+    apks: Path,
+    tools: AndroidTools,
+    output: Path,
+    testSigning: Boolean,
+    privateRoot: Path?,
+    expectedAbis: Set<String> = abis.keys + "universal",
+): Map<String, Any?> {
+    val plan = snapshotPlan(readJson(apks.resolve("output-metadata.json")), expectedAbis)
+    verifyApks(apks, tools, release = !testSigning, expectedAbis = expectedAbis)
     require(!testSigning || privateRoot == null) { "Test-signed outputs cannot be retained as production snapshots" }
     val source = command("git", "rev-parse", "HEAD").trim()
     val dirty = command("git", "status", "--porcelain", "--untracked-files=all", mergeError = false).isNotBlank()
@@ -34,7 +41,7 @@ fun prepareSnapshot(apks: Path, tools: AndroidTools, output: Path, testSigning: 
         "attachments" to plan.map { (input, name) -> mapOf("name" to name, "abi" to input.abi, "sha256" to sha256(apks.resolve(input.file))) },
     )
     if (privateRoot != null) {
-        verifyDiagnostics(root.resolve("app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip"), apks, tools)
+        verifyDiagnostics(root.resolve("app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip"), apks, tools, expectedAbis)
         privateDirectory(privateRoot)
         val directory = privateRoot.resolve(source)
         privateDirectory(directory)

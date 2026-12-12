@@ -361,6 +361,8 @@
     <string name="settings_advanced_read_cache_size">阅读缓存大小</string>
     <string name="settings_advanced_app_language_title">App 界面语言</string>
     <string name="settings_advanced_enable_cronet">启用 Cronet</string>
+    <string name="settings_advanced_direct_connection">启用直连模式</string>
+    <string name="settings_advanced_direct_connection_summary">使用内置 Hosts 和域前置，并绕过系统代理。重启应用后生效。</string>
     <string name="settings_advanced_enable_quic">QUIC 支持</string>
     <string name="settings_advanced_hardware_bitmap_threshold">硬件位图（性能更好）阈值</string>
     <string name="settings_advanced_hardware_bitmap_threshold_summary">若长图无法加载请尝试减小此项</string>

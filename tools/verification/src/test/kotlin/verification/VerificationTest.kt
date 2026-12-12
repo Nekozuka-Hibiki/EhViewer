@@ -159,6 +159,21 @@ class VerificationTest {
         }
     }
 
+    @Test fun releasePlanCanRequireOnlyArm64() {
+        val source = "1".repeat(40)
+        val arm64 = mapOf(
+            "mode" to "verified-payload", "tag" to "v1.15.5", "version" to "1.15.5", "versionCode" to 180069,
+            "source_commit" to source, "source_dirty" to false, "source_status" to emptyList<String>(),
+            "diagnostics" to mapOf("retention_days" to 90),
+            "attachments" to listOf(mapOf("abi" to "arm64-v8a", "name" to "EhViewer-1.15.5-arm64-v8a.apk", "sha256" to "a".repeat(64))),
+        )
+        assertEquals(
+            listOf("EhViewer-1.15.5-arm64-v8a.apk"),
+            releasePartsPlan(mapOf("arm64-v8a" to arm64), "v1.15.5", source, setOf("arm64-v8a")).map { it.str("name") },
+        )
+        rejects { releasePartsPlan(emptyMap(), "v1.15.5", source, setOf("arm64-v8a")) }
+    }
+
     @Test fun missingOrDuplicateAbi() {
         val missing = metadata()
         elements(missing).removeLast()

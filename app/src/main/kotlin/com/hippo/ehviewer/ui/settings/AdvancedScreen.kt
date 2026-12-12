@@ -173,6 +173,12 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                 entryValueRes = com.hippo.ehviewer.R.array.read_cache_size_entry_values,
                 state = Settings.readCacheSize.asMutableState(),
             )
+            val directConnection = Settings.enableDirectConnection.asMutableState()
+            SwitchPreference(
+                title = stringResource(R.string.settings_advanced_direct_connection),
+                summary = stringResource(R.string.settings_advanced_direct_connection_summary),
+                state = directConnection,
+            )
             var currentLanguage by remember { mutableStateOf(getAppLanguage()) }
             val languages = remember { getLanguages() }
             DropdownListPreference(
@@ -185,7 +191,7 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                 title = { Text(stringResource(id = R.string.settings_advanced_app_language_title)) },
                 summary = { Text(languages[currentLanguage] ?: getLanguageDisplayName(currentLanguage)) },
             )
-            if (isCronetAvailable) {
+            if (isCronetAvailable && !directConnection.value) {
                 val enableCronet = Settings.enableCronet.asMutableState()
                 if (BuildConfig.DEBUG || !enableCronet.value) {
                     SwitchPreference(
@@ -199,13 +205,14 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                         state = Settings.enableQuic.asMutableState(),
                     )
                 }
-                LaunchedEffect(Unit) {
-                    merge(
-                        Settings.enableCronet.changesFlow(),
-                        Settings.enableQuic.changesFlow(),
-                    ).collectLatest {
-                        showRestartDialog()
-                    }
+            }
+            LaunchedEffect(Unit) {
+                merge(
+                    Settings.enableDirectConnection.changesFlow(),
+                    Settings.enableCronet.changesFlow(),
+                    Settings.enableQuic.changesFlow(),
+                ).collectLatest {
+                    showRestartDialog()
                 }
             }
             IntSliderPreference(

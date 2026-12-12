@@ -55,8 +55,8 @@ class ReleaseWorkflowTest(private val scenario: String, private val expectedErro
             arrayOf("tampered-apk", "FAILED"),
             arrayOf("dirty-manifest", "Refusing to publish a dirty source tree"),
             arrayOf("wrong-source", "Manifest source commit differs"),
-            arrayOf("missing-apk", "Expected exactly four APKs"),
-            arrayOf("extra-apk", "Expected exactly four APKs"),
+            arrayOf("missing-apk", "Expected exactly one arm64-v8a APK"),
+            arrayOf("extra-apk", "Expected exactly one arm64-v8a APK"),
         )
     }
 
@@ -66,12 +66,12 @@ class ReleaseWorkflowTest(private val scenario: String, private val expectedErro
             .map { it.resolve(".github/workflows/releases.yml") }
             .first(Files::isRegularFile)
         val script = workflow.readText()
-            .substringAfter("      - name: Verify payload and publish exactly four APK attachments\n")
+            .substringAfter("      - name: Verify payload and publish the arm64-v8a APK\n")
             .substringAfter("        run: |\n")
             .trimIndent()
         check(script.startsWith("set -euo pipefail"))
         val apks = Files.createDirectories(temp.resolve("apks"))
-        val attachments = (abis.keys + "universal").map { abi ->
+        val attachments = listOf("arm64-v8a").map { abi ->
             val name = "EhViewer-${tag.removePrefix("v")}-$abi.apk"
             val path = apks.resolve(name).apply { writeText("synthetic APK for $abi") }
             mapOf("name" to name, "sha256" to sha256(path))

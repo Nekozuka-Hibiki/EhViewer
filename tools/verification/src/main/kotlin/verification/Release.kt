@@ -139,8 +139,13 @@ fun prepareRelease(apkDirectory: Path, tools: AndroidTools, output: Path, privat
     return manifest
 }
 
-fun releasePartsPlan(manifests: Map<String, Map<String, Any?>>, tag: String, source: String): List<Map<String, Any?>> {
-    require(manifests.keys == abis.keys + "universal") { "Expected four matrix artifacts" }
+fun releasePartsPlan(
+    manifests: Map<String, Map<String, Any?>>,
+    tag: String,
+    source: String,
+    expectedAbis: Set<String> = abis.keys + "universal",
+): List<Map<String, Any?>> {
+    require(manifests.keys == expectedAbis) { "Unexpected matrix artifacts" }
     val codes = manifests.values.map { it["versionCode"] }.toSet()
     require(codes.size == 1 && codes.single() is Int && (codes.single() as Int) > 0) { "Matrix version codes differ" }
     return manifests.map { (abi, manifest) ->
@@ -154,13 +159,13 @@ fun releasePartsPlan(manifests: Map<String, Map<String, Any?>>, tag: String, sou
     }.sortedBy { it.str("name") }
 }
 
-fun combineRelease(parts: Path, tools: AndroidTools, output: Path, tag: String): Map<String, Any?> = temporary { temp ->
-    val architectures = abis.keys + "universal"
+fun combineRelease(parts: Path, tools: AndroidTools, output: Path, tag: String, expectedAbis: Set<String> = abis.keys + "universal"): Map<String, Any?> = temporary { temp ->
+    val architectures = expectedAbis
     require(parts.listDirectoryEntries().map { it.name }.toSet() == architectures.map { "release-part-$it" }.toSet()) { "Unexpected matrix artifact" }
     val manifests = architectures.associateWith { readJson(parts.resolve("release-part-$it/release-manifest.json")) }
     val source = command("git", "rev-parse", "HEAD").trim()
     require(command("git", "status", "--porcelain", "--untracked-files=all", mergeError = false).isBlank()) { "Aggregation source is not clean" }
-    val attachments = releasePartsPlan(manifests, tag, source)
+    val attachments = releasePartsPlan(manifests, tag, source, expectedAbis)
     val staging = temp.resolve("apks").createDirectory()
     val metadata = architectures.associateWith { readJson(parts.resolve("release-part-$it/output-metadata.json")) }
     val elements = architectures.map { abi ->
@@ -175,7 +180,7 @@ fun combineRelease(parts: Path, tools: AndroidTools, output: Path, tag: String):
         metadata.getValue(abi)["elements"].array().single()
     }
     staging.resolve("output-metadata.json").writeText(json(metadata.values.first() + ("elements" to elements)))
-    verifyApks(staging, tools)
+    verifyApks(staging, tools, expectedAbis = expectedAbis)
     require(!output.exists(NOFOLLOW_LINKS)) { "Refusing to overwrite release payload" }
     val encrypted = temp.resolve("diagnostics").createDirectory()
     val diagnostics = architectures.associateWith { abi ->

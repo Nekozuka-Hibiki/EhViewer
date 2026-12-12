@@ -55,9 +55,25 @@ class PlatformRegressionTest {
             "zh-HK" to "啟用 Cronet",
             "zh-TW" to "啟用 Cronet",
         )
+        val directConnectionTitles = mapOf(
+            "en" to "Enable direct connection",
+            "de" to "Direktverbindung aktivieren",
+            "es" to "Activar conexión directa",
+            "fr" to "Activer la connexion directe",
+            "ja" to "直接接続を有効にする",
+            "ko" to "직접 연결 사용",
+            "nb-NO" to "Aktiver direkte tilkobling",
+            "th" to "เปิดใช้การเชื่อมต่อตรง",
+            "tr" to "Doğrudan bağlantıyı etkinleştir",
+            "zh-CN" to "启用直连模式",
+            "zh-HK" to "啟用直連模式",
+            "zh-TW" to "啟用直連模式",
+        )
         expected.forEach { (tag, title) ->
             val config = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(tag)) }
-            assertEquals(tag, title, context.createConfigurationContext(config).getString(R.string.settings_advanced_enable_cronet))
+            val localizedContext = context.createConfigurationContext(config)
+            assertEquals(tag, title, localizedContext.getString(R.string.settings_advanced_enable_cronet))
+            assertEquals(tag, directConnectionTitles.getValue(tag), localizedContext.getString(R.string.settings_advanced_direct_connection))
         }
     }
 
