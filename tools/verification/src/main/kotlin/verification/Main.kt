@@ -11,7 +11,7 @@ fun main(args: Array<String>) {
         "native-sources" -> verifyNativeSources(if (options.has("--abi")) setOf(options.get("--abi")) else null)
         "apks" -> {
             if (options.has("--test-signing")) require(apkInputs(readJson(root.resolve(options.positional.single()).resolve("output-metadata.json")), "moe.tarsin.ehviewer", expectedAbis).all { it.version.endsWith("-SNAPSHOT") }) { "Test signing is allowed only for CI snapshots" }
-            verifyApks(root.resolve(options.positional.single()), tools(), options.get("--application-id", "moe.tarsin.ehviewer"), !options.has("--debug") && !options.has("--test-signing"), if (options.has("--version-code")) options.get("--version-code").toInt() else null, expectedAbis)
+            verifyApks(root.resolve(options.positional.single()), tools(), options.get("--application-id", "moe.tarsin.ehviewer"), if (options.has("--version-code")) options.get("--version-code").toInt() else null, expectedAbis)
         }
         "diagnostics" -> verifyDiagnostics(options.path("--symbols", "app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip"), options.path("--apk-dir", "app/build/outputs/apk/release"), tools(), expectedAbis)
         "prepare-release" -> prepareRelease(options.path("--apk-dir", "app/build/outputs/apk/release"), tools(), options.path("--output"), options.path("--private-dir"), options.get("--tag"), options.get("--retention-days", "180").toInt(), expectedAbis)
