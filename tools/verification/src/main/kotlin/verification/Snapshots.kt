@@ -12,7 +12,7 @@ import kotlin.io.path.writeText
 fun snapshotPlan(metadata: Map<String, Any?>, expectedAbis: Set<String> = abis.keys + "universal"): List<Pair<ApkInput, String>> {
     val inputs = apkInputs(metadata, "moe.tarsin.ehviewer", expectedAbis)
     val version = inputs.first().version
-    require(Regex("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)-SNAPSHOT").matches(version)) { "Expected a CI SNAPSHOT version" }
+    require(Regex("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)").matches(version)) { "Expected a CI version" }
     val base = version.removeSuffix("-SNAPSHOT")
     return inputs.map { it to "EhViewer-$base-${it.abi}.apk" }
 }
