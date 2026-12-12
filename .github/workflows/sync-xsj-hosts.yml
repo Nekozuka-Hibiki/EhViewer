@@ -1,0 +1,45 @@
+name: Refresh host mappings
+
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: host-mapping-refresh
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validate updater and refresh mappings
+        id: update
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts/tests -v
+          python3 scripts/update_xsj_hosts.py
+          git diff --check
+          source_commit=$(sed -n 's|^// Source commit: ||p' app/src/main/kotlin/com/hippo/ehviewer/ktor/EhHostsConfig.kt)
+          [[ "$source_commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Invalid XSJ source commit."; exit 1; }
+          printf 'source_commit=%s\n' "$source_commit" >> "$GITHUB_OUTPUT"
+      - name: Create or update host mapping pull request
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
+        with:
+          token: ${{ github.token }}
+          branch: automation/host-mapping-refresh
+          delete-branch: true
+          add-paths: app/src/main/kotlin/com/hippo/ehviewer/ktor/EhHostsConfig.kt
+          commit-message: "Refresh host mappings"
+          title: "Refresh host mappings"
+          body: |
+            Refresh the managed host table from the upstream `BiLi_PC_Gamer` branch.
+
+            Source commit: ${{ steps.update.outputs.source_commit }}
+
+            The update is generated and IP-validated by `scripts/update_xsj_hosts.py`.

@@ -48,7 +48,10 @@ internal val dohSkipDomains = listOf(
     "www.gstatic.com",
 )
 
-// Host mappings follow Ehviewer_CN_SXJ's active BiLi_PC_Gamer branch.
+// BEGIN XSJ MANAGED HOST MAPPINGS
+// Source project: Ehviewer_CN_SXJ
+// Source branch: BiLi_PC_Gamer
+// Source commit: c43c866bc179c81f6af9629640b15e603664dc8a
 internal val builtInHosts: Map<String, List<InetAddress>> = mapOf(
     "e-hentai.org" to listOf(
         "104.20.18.168",
@@ -112,5 +115,6 @@ internal val builtInHosts: Map<String, List<InetAddress>> = mapOf(
         "151.101.192.133",
     ).map { it.toHostAddress("raw.githubusercontent.com") },
 )
+// END XSJ MANAGED HOST MAPPINGS
 
 private fun String.toHostAddress(hostname: String): InetAddress = InetAddress.getByAddress(hostname, InetAddress.getByName(this).address)
