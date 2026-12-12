@@ -84,11 +84,7 @@ android {
         applicationId = "moe.tarsin.ehviewer"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = 180081
-        versionName = if (snapshot) {
-            "$releaseVersion-SNAPSHOT"
-        } else {
-            releaseVersion
-        }
+        versionName = releaseVersion
         buildConfigField("boolean", "SNAPSHOT", "$snapshot")
         buildConfigField("String", "RAW_VERSION_NAME", "\"$versionName\"")
         buildConfigField("String", "COMMIT_SHA", "\"$commitSha\"")
