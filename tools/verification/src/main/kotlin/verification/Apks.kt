@@ -66,7 +66,7 @@ fun apkInputs(metadata: Map<String, Any?>, applicationId: String, expectedAbis: 
     return inputs
 }
 
-fun verifyApks(directory: Path, tools: AndroidTools, applicationId: String = "moe.tarsin.ehviewer", release: Boolean = true, code: Int? = null, expectedAbis: Set<String> = abis.keys + "universal"): List<Map<String, Any?>> {
+fun verifyApks(directory: Path, tools: AndroidTools, applicationId: String = "moe.tarsin.ehviewer", code: Int? = null, expectedAbis: Set<String> = abis.keys + "universal"): List<Map<String, Any?>> {
     val inputs = apkInputs(readJson(directory.resolve("output-metadata.json")), applicationId, expectedAbis)
     require(code == null || inputs.first().code == code) { "Unexpected versionCode" }
     require(directory.listDirectoryEntries("*.apk").map { it.name }.toSet() == inputs.map { it.file }.toSet()) { "Unexpected/stale APK" }
