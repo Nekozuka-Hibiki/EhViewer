@@ -109,9 +109,7 @@ jobs:
           cargo fmt --all -- --check
           cargo test --locked -p ehviewer_core
           cargo test --locked --features jvm --lib
-          for target in aarch64-linux-android thumbv7neon-linux-androideabi x86_64-linux-android; do
-            cargo clippy --locked --workspace --target "$target" --all-features -- -D warnings
-          done
+          cargo clippy --locked --workspace --target aarch64-linux-android --all-features -- -D warnings
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         if: steps.snapshot.outputs.build == 'true'
         with:
@@ -148,6 +146,7 @@ jobs:
           :core:i18n:testAndroidHostTest :core:ui:testAndroidHostTest
           :app:lintRelease :app:assembleDebug
           :app:assembleRelease :benchmark:assembleNonMinifiedRelease
+          -PreleaseAbi=arm64-v8a
           --console=plain --no-daemon
       - name: Verify APK identity, signatures, JNI, ABI and 16KB alignment
         if: steps.snapshot.outputs.build == 'true'
@@ -156,10 +155,10 @@ jobs:
           test -s app/build/outputs/mapping/release/mapping.txt
           test -s app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip
           tools/verification/build/install/verification/bin/verification native-sources > reports/native-sources.json
-          tools/verification/build/install/verification/bin/verification diagnostics --sdk "$ANDROID_HOME" > reports/native-diagnostics.json
+          tools/verification/build/install/verification/bin/verification diagnostics --sdk "$ANDROID_HOME" --abi arm64-v8a > reports/native-diagnostics.json
           tools/verification/build/install/verification/bin/verification bytecode > reports/android-bytecode.json
-          tools/verification/build/install/verification/bin/verification apks app/build/outputs/apk/release --sdk "$ANDROID_HOME" --test-signing > reports/release-apks.json
-          tools/verification/build/install/verification/bin/verification apks app/build/outputs/apk/debug --sdk "$ANDROID_HOME" --debug --application-id moe.tarsin.ehviewer.debug > reports/debug-apks.json
+          tools/verification/build/install/verification/bin/verification apks app/build/outputs/apk/release --sdk "$ANDROID_HOME" --test-signing --abi arm64-v8a > reports/release-apks.json
+          tools/verification/build/install/verification/bin/verification apks app/build/outputs/apk/debug --sdk "$ANDROID_HOME" --debug --application-id moe.tarsin.ehviewer.debug --abi arm64-v8a > reports/debug-apks.json
       - name: Prepare snapshot APKs
         if: steps.snapshot.outputs.build == 'true'
         env:
@@ -167,7 +166,7 @@ jobs:
           PUBLIC_KEY: ${{ vars.DIAGNOSTICS_PUBLIC_KEY }}
           TRUSTED_BUILD: ${{ steps.signing.outputs.trusted }}
         run: |
-          args=(prepare-snapshot --sdk "$ANDROID_HOME" --output release-output/snapshot)
+          args=(prepare-snapshot --sdk "$ANDROID_HOME" --output release-output/snapshot --abi arm64-v8a)
           if [[ "$TRUSTED_BUILD" == true ]]; then
             [[ -n "$PUBLIC_KEY" ]] || { echo "::error::Snapshot diagnostics encryption key is required."; exit 1; }
             args+=(--private-dir "$RUNNER_TEMP/private-snapshot")

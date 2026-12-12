@@ -41,20 +41,19 @@ and the retention deadline, and refuses unsafe overwrites. Use a canonical local
 path without symlink ancestors. Retention requires the owner's backup and
 deletion policy; this tool does not provide durable remote storage or a scheduler.
 The `Release` workflow automatically follows successful main push CI and builds
-that exact commit. Its `build` matrix contains `arm64-v8a`, `armeabi-v7a`,
-`x86_64` and `universal`. `-PreleaseAbi=ABI` builds one APK; universal includes
-all three native ABIs. Each part verifies and encrypts its own mapping and native
-symbols, so independently linked binaries retain their matching diagnostics.
+that exact commit. Its build matrix currently contains only `arm64-v8a`.
+`-PreleaseAbi=ABI` builds one APK; universal includes all three native ABIs.
+The arm64 part verifies and encrypts its matching mapping and native symbols.
 `combine-release` rejects missing/extra parts, mixed commits/versions, dirty sources
-and checksum/signature mismatches before staging exactly four APKs. All four encrypted
-diagnostic bundles are retained for 90 days before publication.
+and checksum/signature mismatches before staging the single arm64 APK. Its encrypted
+diagnostic bundle is retained for 90 days before publication.
 Manual runs default to a dry run; checking `publish` requires
 main and successful CI for the same commit. A version already published is
 skipped, tags pointing elsewhere are rejected, and only the separate publication
 job receives write permission. GitHub provides source archives itself.
 Publication explicitly creates a missing tag at the verified source commit,
 reuses a matching draft, rejects duplicate drafts and conflicting tags, and
-checks the tag again after uploading the four APKs. Existing tags are never moved.
+checks the tag again after uploading the arm64 APK. Existing tags are never moved.
 
 Production signing reads `EHVIEWER_KEYSTORE`, `EHVIEWER_STORE_PASSWORD`,
 `EHVIEWER_KEY_ALIAS` and `EHVIEWER_KEY_PASSWORD`. For local builds, keep the

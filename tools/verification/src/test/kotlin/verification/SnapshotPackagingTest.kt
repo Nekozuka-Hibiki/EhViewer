@@ -17,6 +17,15 @@ class SnapshotPackagingTest {
         assertEquals((abis.keys + "universal").map { "EhViewer-2.34.56-$it.apk" }.toSet(), snapshotPlan(metadata()).map { it.second }.toSet())
     }
 
+    @Test fun stagesOnlyArm64WhenRequested() {
+        val arm64 = metadata(architectures = setOf("arm64-v8a"))
+        assertEquals(
+            listOf("EhViewer-2.34.56-arm64-v8a.apk"),
+            snapshotPlan(arm64, setOf("arm64-v8a")).map { it.second },
+        )
+        assertThrows(IllegalArgumentException::class.java) { snapshotPlan(metadata(), setOf("arm64-v8a")) }
+    }
+
     @Test fun rejectsStableDatedMissingOrUnsafeInputs() {
         for (version in listOf("2.34.56", "2.34.56-nightly.20261017.1234", "../../bad-SNAPSHOT", "02.34.56-SNAPSHOT")) {
             assertThrows(IllegalArgumentException::class.java) { snapshotPlan(metadata(version)) }

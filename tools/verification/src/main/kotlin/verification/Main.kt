@@ -4,18 +4,19 @@ fun main(args: Array<String>) {
     require(args.isNotEmpty()) { "Expected architecture, bytecode, native-sources, apks, diagnostics, prepare-snapshot, prepare-release, release-input-tests, encrypt-diagnostics, decrypt-diagnostics, diagnostics-key or device" }
     val options = Options(args.drop(1))
     fun tools(): AndroidTools = AndroidTools(options.path("--sdk", System.getenv("ANDROID_HOME")))
+    val expectedAbis = if (options.has("--abi")) setOf(options.get("--abi")) else abis.keys + "universal"
     val result: Any = when (args[0]) {
         "architecture" -> verifyArchitecture()
         "bytecode" -> verifyBytecode()
         "native-sources" -> verifyNativeSources()
         "apks" -> {
-            if (options.has("--test-signing")) require(apkInputs(readJson(root.resolve(options.positional.single()).resolve("output-metadata.json")), "moe.tarsin.ehviewer").all { it.version.endsWith("-SNAPSHOT") }) { "Test signing is allowed only for CI snapshots" }
-            verifyApks(root.resolve(options.positional.single()), tools(), options.get("--application-id", "moe.tarsin.ehviewer"), !options.has("--debug") && !options.has("--test-signing"), if (options.has("--version-code")) options.get("--version-code").toInt() else null, if (options.has("--abi")) setOf(options.get("--abi")) else abis.keys + "universal")
+            if (options.has("--test-signing")) require(apkInputs(readJson(root.resolve(options.positional.single()).resolve("output-metadata.json")), "moe.tarsin.ehviewer", expectedAbis).all { it.version.endsWith("-SNAPSHOT") }) { "Test signing is allowed only for CI snapshots" }
+            verifyApks(root.resolve(options.positional.single()), tools(), options.get("--application-id", "moe.tarsin.ehviewer"), !options.has("--debug") && !options.has("--test-signing"), if (options.has("--version-code")) options.get("--version-code").toInt() else null, expectedAbis)
         }
-        "diagnostics" -> verifyDiagnostics(options.path("--symbols", "app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip"), options.path("--apk-dir", "app/build/outputs/apk/release"), tools())
-        "prepare-release" -> prepareRelease(options.path("--apk-dir", "app/build/outputs/apk/release"), tools(), options.path("--output"), options.path("--private-dir"), options.get("--tag"), options.get("--retention-days", "180").toInt(), if (options.has("--abi")) setOf(options.get("--abi")) else abis.keys + "universal")
-        "prepare-snapshot" -> prepareSnapshot(options.path("--apk-dir", "app/build/outputs/apk/release"), tools(), options.path("--output"), options.has("--test-signing"), if (options.has("--private-dir")) options.path("--private-dir") else null)
-        "combine-release" -> combineRelease(options.path("--parts"), tools(), options.path("--output"), options.get("--tag"))
+        "diagnostics" -> verifyDiagnostics(options.path("--symbols", "app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip"), options.path("--apk-dir", "app/build/outputs/apk/release"), tools(), expectedAbis)
+        "prepare-release" -> prepareRelease(options.path("--apk-dir", "app/build/outputs/apk/release"), tools(), options.path("--output"), options.path("--private-dir"), options.get("--tag"), options.get("--retention-days", "180").toInt(), expectedAbis)
+        "prepare-snapshot" -> prepareSnapshot(options.path("--apk-dir", "app/build/outputs/apk/release"), tools(), options.path("--output"), options.has("--test-signing"), if (options.has("--private-dir")) options.path("--private-dir") else null, expectedAbis)
+        "combine-release" -> combineRelease(options.path("--parts"), tools(), options.path("--output"), options.get("--tag"), expectedAbis)
         "release-input-tests" -> releaseInputTests(tools())
         "diagnostics-key" -> diagnosticsKey(options.path("--output"))
         "encrypt-diagnostics" -> encryptDiagnostics(options.path("--private-dir"), options.path("--public-key"), options.path("--output"))
