@@ -51,7 +51,7 @@ internal val dohSkipDomains = listOf(
 // BEGIN XSJ MANAGED HOST MAPPINGS
 // Source project: Ehviewer_CN_SXJ
 // Source branch: BiLi_PC_Gamer
-// Source commit: c43c866bc179c81f6af9629640b15e603664dc8a
+// Source commit: d8240f90aa35318dc715c548c25d026881bc925d
 internal val builtInHosts: Map<String, List<InetAddress>> = mapOf(
     "e-hentai.org" to listOf(
         "104.20.18.168",
