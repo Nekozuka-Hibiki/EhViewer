@@ -1,13 +1,14 @@
+# 一切以上游为准
+# AI维护域前置直连
+# 下载：https://github.com/Nekozuka-Hibiki/EhViewer/actions
+
+
+
+
 <h1 align="center">
   <img src="https://github.com/FooIbar/EhViewer-art/blob/master/launcher_icon-web.svg" width="200" alt="EhViewer">
   <br>EhViewer<br>
 </h1>
-
-# 描述
-
-一切以上游为准
-
-只维护域前置直连
 
 # 截图
 
