@@ -1,0 +1,19 @@
+.gradle
+/local.properties
+.DS_Store
+build
+.cxx
+.kotlin
+*.iml
+.idea
+.vscode
+/captures
+
+# Native build caches
+/native/rust/target/
+
+# CI signing material and build output
+/.private-signing/
+/release-output/
+
+# Local test fixtures

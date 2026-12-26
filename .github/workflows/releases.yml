@@ -1,0 +1,79 @@
+name: Release
+
+# Fork-friendly release: publish the arm64-v8a APK produced by CI as a
+# GitHub Release. Triggered manually so you decide when to publish.
+#
+# Usage:
+#   Actions tab -> Release -> Run workflow -> enter a tag (e.g. v1.15.17-dc1)
+# The workflow downloads the APK from the most recent successful CI run.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.15.17-dc1)"
+        required: true
+        type: string
+      notes:
+        description: "Optional release notes"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Find latest successful CI run
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run_id=$(gh run list \
+            --workflow ci.yml \
+            --status success \
+            --limit 1 \
+            --json databaseId \
+            --jq '.[0].databaseId')
+          [[ -n "$run_id" && "$run_id" != "null" ]] || {
+            echo "::error::No successful CI run found. Run CI first."; exit 1;
+          }
+          echo "id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "Using CI run $run_id"
+
+      - name: Download APK from CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-output
+          gh run download "${{ steps.run.outputs.id }}" \
+            --name ehviewer-arm64-v8a \
+            --dir release-output
+          ls -lh release-output/*.apk
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          notes="${{ inputs.notes }}"
+          if [[ -z "$notes" ]]; then
+            notes="Direct-connect build. arm64-v8a APK from CI run ${{ steps.run.outputs.id }}."
+          fi
+          gh release create "${{ inputs.tag }}" \
+            --title "${{ inputs.tag }}" \
+            --notes "$notes" \
+            release-output/*.apk

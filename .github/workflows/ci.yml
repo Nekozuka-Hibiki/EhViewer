@@ -1,0 +1,114 @@
+name: CI
+
+# Fork-friendly build: produces an installable arm64-v8a APK for personal use.
+# Triggered on push to any branch and manually via workflow_dispatch.
+#
+# Signing is optional:
+#  - If the repository has secrets ANDROID_KEYSTORE_BASE64,
+#    ANDROID_STORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, the
+#    release APK is signed with that keystore.
+#  - Otherwise it uses debug signing (installable, fine for personal use).
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version-file: .github/.java-version
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          validate-wrappers: true
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest -PreleaseAbi=arm64-v8a --console=plain --no-daemon
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Restore signing keystore (optional)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$KEYSTORE_BASE64" && -n "$STORE_PASSWORD" && -n "$KEY_ALIAS" && -n "$KEY_PASSWORD" ]]; then
+            umask 077
+            mkdir -p .private-signing
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > .private-signing/androidkey.jks
+            printf 'storePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+              "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > .private-signing/signing.properties
+            echo "Keystore restored."
+          else
+            echo "No signing secrets found; building with debug signing."
+          fi
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version-file: .github/.java-version
+
+      - name: Native host prerequisites
+        run: sudo apt-get update && sudo apt-get install -y autoconf automake pkg-config libarchive-dev libwebp-dev
+
+      - name: Rust targets
+        run: rustup show active-toolchain
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/rust
+          shared-key: ${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'native/rust/Cargo.lock') }}
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          validate-wrappers: true
+
+      - name: Build arm64-v8a release APK
+        run: ./gradlew :app:assembleRelease -PreleaseAbi=arm64-v8a --console=plain --no-daemon
+
+      - name: Collect APK
+        run: |
+          set -euo pipefail
+          mkdir -p release-output
+          find app/build/outputs/apk/release -name '*.apk' -type f -exec cp {} release-output/ \;
+          ls -lh release-output/*.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: ehviewer-arm64-v8a
+          path: release-output/*.apk
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Remove signing material
+        if: always()
+        run: rm -rf .private-signing
