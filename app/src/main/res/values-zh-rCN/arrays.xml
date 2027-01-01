@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string-array name="multi_thread_download_entries">
+        <item>2</item>
+        <item>4</item>
+        <item>6（推荐保持默认）</item>
+        <item>8</item>
+        <item>10</item>
+    </string-array>
+
+    <string-array name="download_delay_entries">
+        <item>0</item>
+        <item>500（推荐保持默认）</item>
+        <item>1000</item>
+        <item>2000</item>
+        <item>5000</item>
+    </string-array>
+
+    <string-array name="timeout_speed_entries">
+        <item>关闭</item>
+        <item>4 KB/s</item>
+        <item>8 KB/s（推荐保持默认）</item>
+        <item>16 KB/s</item>
+        <item>32 KB/s</item>
+        <item>64 KB/s</item>
+        <item>128 KB/s</item>
+        <item>256 KB/s</item>
+        <item>512 KB/s</item>
+        <item>1024 KB/s</item>
+    </string-array>
+
+    <string-array name="image_watchdog_timeout_entries">
+        <item>5s</item>
+        <item>6s（推荐保持默认）</item>
+        <item>8s</item>
+        <item>10s</item>
+        <item>12s</item>
+        <item>15s</item>
+        <item>20s</item>
+    </string-array>
+
+    <string-array name="image_connect_timeout_entries">
+        <item>5s（推荐保持默认）</item>
+        <item>10s</item>
+        <item>20s</item>
+    </string-array>
+
+    <string-array name="preload_image_entries">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>5</item>
+        <item>8（推荐保持默认）</item>
+        <item>10</item>
+    </string-array>
+
+</resources>
